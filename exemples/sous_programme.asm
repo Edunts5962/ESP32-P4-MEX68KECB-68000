@@ -1,0 +1,9 @@
+    ORG     $1060
+START:
+    MOVEQ   #0,D0
+    BSR.S   INCREMENT
+HOLD:
+    BRA.S   HOLD
+INCREMENT:
+    ADDQ.L  #1,D0
+    RTS

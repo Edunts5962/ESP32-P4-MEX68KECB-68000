@@ -1,0 +1,7 @@
+ClownAssembler ANSI C, commit 1ba5d53fd39e9d814de55aa7eee068932dc9eaf3, AGPLv3+.
+https://github.com/Clownacy/clownassembler/tree/ansi-c
+semantic.c is modified so the browser build returns address-preserving AS objects.
+Browser WASI Shim 0.4.2, MIT or Apache-2.0. Source installed by npm ci.
+https://github.com/bjorn3/browser_wasi_shim
+Build: Zig 0.15.2, Node and npm. Run sh build.sh in this directory.
+The browser adapter is distributed under AGPLv3+ with the assembler build.

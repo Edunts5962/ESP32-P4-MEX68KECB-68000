@@ -1,0 +1,11 @@
+Musashi v4.60 — Karl Stenerud and contributors.
+Source pinned to 313ebf1bd9f4d0d93341eb5ce21fd8a119e9dbdd.
+https://github.com/kstenerud/Musashi
+
+The Arduino build uses pre-generated opcode routines and flash-based handler IDs
+and cycle counts. The debugger adds a suspension point before fetching an
+instruction, including immediately after interrupt acknowledge.
+The disassembler resolves handlers without a 256 KiB RAM lookup table.
+CPU model and options are set in src/musashi/m68kconf.h.
+The original opcode-generator inputs are in upstream-musashi/.
+Copyright and permissions are included in the Musashi and SoftFloat sources.

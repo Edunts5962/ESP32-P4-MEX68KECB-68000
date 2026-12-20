@@ -1,0 +1,14 @@
+# Licences, composants et crédits / Licenses, components and credits
+
+- **Code original / Original independently reusable code:** MIT (see LICENSE-MIT). The combined firmware with ClownAssembler is distributed under AGPL-3.0-or-later; see LICENSE. Original licenses do not relicense third-party work.
+- **ClownAssembler** v1.1.3, native and browser: AGPLv3+. Corresponding C, Flex/Bison and browser sources, modifications, exact provenance and build scripts are included in `MEX68KECB_P4/src/nativeasm/` and `tiers/browser-assembler/` (also `tiers/sources-assembleur.zip`). Browser WASI shim 0.4.2 is MIT/Apache-2.0; see original notices. The native variant uses memory-only I/O, bounded resources, PSRAM allocation and reduced parser stack. The browser build uses modified semantic code for address-preserving objects. Distributor/host: provide corresponding sources and comply with AGPL network-source requirements when applicable. [AGPL license](https://www.gnu.org/licenses/agpl-3.0.html).
+- **Musashi v4.60 / SoftFloat**: permissions and original copyright included under `MEX68KECB_P4/src/musashi/`; original generator inputs in `upstream-musashi/`, provenance in `tiers/PROVENANCE_MUSASHI.txt`. Pre-generated opcode handlers, flash-based tables and debugger suspend point adapted for ESP32.
+- **Southern Cross P4 hardware and graphics adaptation**: MIT and other original notices retained in `licenses/`. Font: Inter OFL, DejaVu Sans Mono notice retained. Espressif ST7701 driver: Apache-2.0.
+- **Historical board image / photo du kit historique**: Adam Podstawczynski, [MEX68KECB.jpg](https://commons.wikimedia.org/wiki/File:MEX68KECB.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); adapted/cropped/resized embedded image, same license. Other generated graphics are project material; original private photographs are not distributed. Generic cassette artwork is original project art.
+- **TUTOR 1.3 (Motorola)**: historical ROM is not included; distribution rights have not been established.
+- **Tiny BASIC 1.2 (Gordon Brandly)**: historical interpreter and original listings not included; personal-use restriction, see `tiers/TINY_BASIC.txt`. The included six simple BASIC exercises are separate original examples, not the historical listings.
+- Manufacturer names refer to hardware/history only. No affiliation or endorsement claimed.
+
+## Publication / Distribution
+
+For a public firmware build, verify the upstream rights of all project-provided assets and retain the notices. If hosting an interactive modified AGPL program on a network, give its users a prominent source link pointing to the actual corresponding source of that build. Add the published repository address to the device's public documentation and any distribution of firmware; never publish Wi-Fi credentials or local ROMs. No ROM-containing firmware is included. This is a practical license inventory, not legal certification.

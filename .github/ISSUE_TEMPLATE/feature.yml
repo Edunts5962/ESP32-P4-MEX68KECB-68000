@@ -1,0 +1,14 @@
+name: "Suggestion / Feature request"
+description: "Proposer une amélioration / Suggest an improvement"
+title: "[Suggestion] "
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: "Besoin et proposition / Need and proposal"
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: "Parcours concerné / Affected workflow (TFT, Web, ASM, etc.)"

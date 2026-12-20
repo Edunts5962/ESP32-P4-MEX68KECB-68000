@@ -1,0 +1,8 @@
+    ORG     $10E0
+START:
+    MOVE.L  #HANDLER,($7C).W
+HOLD:
+    BRA.S   HOLD
+HANDLER:
+    ADDQ.L  #1,D1
+    RTE

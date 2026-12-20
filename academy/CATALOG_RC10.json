@@ -1,0 +1,464 @@
+[
+  {
+    "index": 9,
+    "file": "07_academy1.asm",
+    "fr": "Valeur signee",
+    "en": "Signed immediate",
+    "expectedD0": null
+  },
+  {
+    "index": 10,
+    "file": "08_academy2.asm",
+    "fr": "Mot et octet faible",
+    "en": "Word and low byte",
+    "expectedD0": null
+  },
+  {
+    "index": 11,
+    "file": "09_academy3.asm",
+    "fr": "Rotation circulaire",
+    "en": "Circular rotation",
+    "expectedD0": null
+  },
+  {
+    "index": 12,
+    "file": "10_academy4.asm",
+    "fr": "Ecriture octet",
+    "en": "Byte store",
+    "expectedD0": null
+  },
+  {
+    "index": 13,
+    "file": "11_academy5.asm",
+    "fr": "Ordre des octets",
+    "en": "Big endian word",
+    "expectedD0": null
+  },
+  {
+    "index": 14,
+    "file": "12_academy6.asm",
+    "fr": "Mot long en RAM",
+    "en": "Longword in RAM",
+    "expectedD0": null
+  },
+  {
+    "index": 15,
+    "file": "13_academy7.asm",
+    "fr": "Masque AND",
+    "en": "AND mask",
+    "expectedD0": null
+  },
+  {
+    "index": 16,
+    "file": "14_academy8.asm",
+    "fr": "Combinaison OR",
+    "en": "OR bits",
+    "expectedD0": null
+  },
+  {
+    "index": 17,
+    "file": "15_academy9.asm",
+    "fr": "Bascule XOR",
+    "en": "XOR toggle",
+    "expectedD0": null
+  },
+  {
+    "index": 18,
+    "file": "16_academy10.asm",
+    "fr": "Complement logique",
+    "en": "Bit complement",
+    "expectedD0": null
+  },
+  {
+    "index": 19,
+    "file": "17_academy11.asm",
+    "fr": "Test de bit",
+    "en": "Bit test",
+    "expectedD0": null
+  },
+  {
+    "index": 20,
+    "file": "18_academy12.asm",
+    "fr": "Mise a un et zero",
+    "en": "Set and clear bit",
+    "expectedD0": null
+  },
+  {
+    "index": 21,
+    "file": "19_academy13.asm",
+    "fr": "Decalage gauche",
+    "en": "Logical left shift",
+    "expectedD0": null
+  },
+  {
+    "index": 22,
+    "file": "20_academy14.asm",
+    "fr": "Decalage arithmetique",
+    "en": "Arithmetic shift",
+    "expectedD0": null
+  },
+  {
+    "index": 23,
+    "file": "21_academy15.asm",
+    "fr": "Branchement pris",
+    "en": "Taken branch",
+    "expectedD0": null
+  },
+  {
+    "index": 24,
+    "file": "22_academy16.asm",
+    "fr": "Branchement non pris",
+    "en": "Untaken branch",
+    "expectedD0": null
+  },
+  {
+    "index": 25,
+    "file": "23_academy17.asm",
+    "fr": "Comparaison signee",
+    "en": "Signed comparison",
+    "expectedD0": null
+  },
+  {
+    "index": 26,
+    "file": "24_academy18.asm",
+    "fr": "Adresse indirecte",
+    "en": "Indirect addressing",
+    "expectedD0": null
+  },
+  {
+    "index": 27,
+    "file": "25_academy19.asm",
+    "fr": "Post-incrementation",
+    "en": "Postincrement",
+    "expectedD0": null
+  },
+  {
+    "index": 28,
+    "file": "26_academy20.asm",
+    "fr": "Pre-decrementation",
+    "en": "Predecrement",
+    "expectedD0": null
+  },
+  {
+    "index": 29,
+    "file": "27_academy21.asm",
+    "fr": "Somme de trois termes",
+    "en": "Sum of three terms",
+    "expectedD0": null
+  },
+  {
+    "index": 30,
+    "file": "28_academy22.asm",
+    "fr": "Difference et signe",
+    "en": "Difference and sign",
+    "expectedD0": null
+  },
+  {
+    "index": 31,
+    "file": "29_academy23.asm",
+    "fr": "Produit non signe",
+    "en": "Unsigned product",
+    "expectedD0": null
+  },
+  {
+    "index": 32,
+    "file": "30_academy24.asm",
+    "fr": "Produit signe",
+    "en": "Signed product",
+    "expectedD0": null
+  },
+  {
+    "index": 33,
+    "file": "31_academy25.asm",
+    "fr": "Quotient et reste",
+    "en": "Quotient and remainder",
+    "expectedD0": null
+  },
+  {
+    "index": 34,
+    "file": "32_academy26.asm",
+    "fr": "Valeur absolue",
+    "en": "Absolute value",
+    "expectedD0": null
+  },
+  {
+    "index": 35,
+    "file": "33_academy27.asm",
+    "fr": "Conversion ASCII",
+    "en": "ASCII conversion",
+    "expectedD0": null
+  },
+  {
+    "index": 36,
+    "file": "34_academy28.asm",
+    "fr": "Double et triple",
+    "en": "Double and triple",
+    "expectedD0": null
+  },
+  {
+    "index": 37,
+    "file": "35_academy29.asm",
+    "fr": "Puissance de deux",
+    "en": "Power of two",
+    "expectedD0": null
+  },
+  {
+    "index": 38,
+    "file": "36_academy30.asm",
+    "fr": "Moyenne entiere",
+    "en": "Integer mean",
+    "expectedD0": null
+  },
+  {
+    "index": 39,
+    "file": "37_academy31.asm",
+    "fr": "Extraction quartet haut",
+    "en": "High nibble",
+    "expectedD0": null
+  },
+  {
+    "index": 40,
+    "file": "38_academy32.asm",
+    "fr": "Extension de signe",
+    "en": "Sign extension",
+    "expectedD0": null
+  },
+  {
+    "index": 41,
+    "file": "39_academy33.asm",
+    "fr": "Somme via DBRA",
+    "en": "Sum using DBRA",
+    "expectedD0": null
+  },
+  {
+    "index": 42,
+    "file": "40_academy34.asm",
+    "fr": "Echange de valeurs",
+    "en": "Exchange values",
+    "expectedD0": null
+  },
+  {
+    "index": 43,
+    "file": "41_academy35.asm",
+    "fr": "Somme de deux octets",
+    "en": "Sum two bytes",
+    "expectedD0": null
+  },
+  {
+    "index": 44,
+    "file": "42_academy36.asm",
+    "fr": "Empiler et depiler",
+    "en": "Push and pop",
+    "expectedD0": null
+  },
+  {
+    "index": 45,
+    "file": "43_academy37.asm",
+    "fr": "Registre USP",
+    "en": "User stack pointer",
+    "expectedD0": null
+  },
+  {
+    "index": 46,
+    "file": "44_academy38.asm",
+    "fr": "Cadre de pile LINK",
+    "en": "LINK stack frame",
+    "expectedD0": null
+  },
+  {
+    "index": 47,
+    "file": "45_academy39.asm",
+    "fr": "Appel JSR et retour",
+    "en": "JSR and return",
+    "expectedD0": null
+  },
+  {
+    "index": 48,
+    "file": "46_academy40.asm",
+    "fr": "Branchement JMP",
+    "en": "Absolute jump",
+    "expectedD0": null
+  },
+  {
+    "index": 49,
+    "file": "47_academy41.asm",
+    "fr": "Adresse effective LEA",
+    "en": "Effective address",
+    "expectedD0": null
+  },
+  {
+    "index": 50,
+    "file": "48_academy42.asm",
+    "fr": "Empiler une adresse PEA",
+    "en": "Push effective address",
+    "expectedD0": null
+  },
+  {
+    "index": 51,
+    "file": "49_academy43.asm",
+    "fr": "Sauvegarde MOVEM",
+    "en": "Multiple register save",
+    "expectedD0": null
+  },
+  {
+    "index": 52,
+    "file": "50_academy44.asm",
+    "fr": "Modification CCR",
+    "en": "Condition code register",
+    "expectedD0": null
+  },
+  {
+    "index": 53,
+    "file": "51_academy45.asm",
+    "fr": "Masque interruption SR",
+    "en": "SR interrupt mask",
+    "expectedD0": null
+  },
+  {
+    "index": 54,
+    "file": "52_academy46.asm",
+    "fr": "Sorties port A",
+    "en": "Port A outputs",
+    "expectedD0": null
+  },
+  {
+    "index": 55,
+    "file": "53_academy47.asm",
+    "fr": "Entrees port A",
+    "en": "Port A inputs",
+    "expectedD0": null
+  },
+  {
+    "index": 56,
+    "file": "54_academy48.asm",
+    "fr": "Sorties port B",
+    "en": "Port B outputs",
+    "expectedD0": null
+  },
+  {
+    "index": 57,
+    "file": "55_academy49.asm",
+    "fr": "Entrees port B",
+    "en": "Port B inputs",
+    "expectedD0": null
+  },
+  {
+    "index": 58,
+    "file": "56_academy50.asm",
+    "fr": "Sorties port C",
+    "en": "Port C outputs",
+    "expectedD0": null
+  },
+  {
+    "index": 59,
+    "file": "57_academy51.asm",
+    "fr": "Entrees port C",
+    "en": "Port C inputs",
+    "expectedD0": null
+  },
+  {
+    "index": 60,
+    "file": "58_academy52.asm",
+    "fr": "Port A mixte",
+    "en": "Mixed port A",
+    "expectedD0": null
+  },
+  {
+    "index": 61,
+    "file": "59_academy53.asm",
+    "fr": "Vecteur PI/T",
+    "en": "PI/T vector",
+    "expectedD0": null
+  },
+  {
+    "index": 62,
+    "file": "60_academy54.asm",
+    "fr": "Precharge timer PI/T",
+    "en": "PI/T timer preload",
+    "expectedD0": null
+  },
+  {
+    "index": 63,
+    "file": "63_Lab.asm",
+    "fr": "Addition signee",
+    "en": "Signed addition",
+    "expectedD0": 3
+  },
+  {
+    "index": 64,
+    "file": "64_Lab.asm",
+    "fr": "Complement",
+    "en": "Bitwise complement",
+    "expectedD0": 4294967295
+  },
+  {
+    "index": 65,
+    "file": "65_Lab.asm",
+    "fr": "Extension de signe",
+    "en": "Sign extension",
+    "expectedD0": 4294967168
+  },
+  {
+    "index": 66,
+    "file": "66_Lab.asm",
+    "fr": "Echange des mots",
+    "en": "Swap words",
+    "expectedD0": 1450709556
+  },
+  {
+    "index": 67,
+    "file": "67_Lab.asm",
+    "fr": "Decalage logique",
+    "en": "Logical shift",
+    "expectedD0": 4
+  },
+  {
+    "index": 68,
+    "file": "68_Lab.asm",
+    "fr": "Decalage arithmetique",
+    "en": "Arithmetic shift",
+    "expectedD0": 4294967294
+  },
+  {
+    "index": 69,
+    "file": "69_Lab.asm",
+    "fr": "Bit positionne",
+    "en": "Set bit",
+    "expectedD0": 32
+  },
+  {
+    "index": 70,
+    "file": "70_Lab.asm",
+    "fr": "Bit efface",
+    "en": "Clear bit",
+    "expectedD0": 31
+  },
+  {
+    "index": 71,
+    "file": "71_Lab.asm",
+    "fr": "Bit inverse",
+    "en": "Toggle bit",
+    "expectedD0": 0
+  },
+  {
+    "index": 72,
+    "file": "72_Lab.asm",
+    "fr": "Multiplication signee",
+    "en": "Signed multiplication",
+    "expectedD0": 4294967254
+  },
+  {
+    "index": 73,
+    "file": "73_Lab.asm",
+    "fr": "Division et reste",
+    "en": "Division and remainder",
+    "expectedD0": 131075
+  },
+  {
+    "index": 74,
+    "file": "74_Lab.asm",
+    "fr": "Somme 1 a 10",
+    "en": "Sum 1 to 10",
+    "expectedD0": 55
+  }
+]

@@ -1,0 +1,587 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MC68000 Atlas </title><link rel="stylesheet" href="guide.css"><style>article{border:1px solid #8794a2;padding:1rem;margin:1rem 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}input{padding:.6rem;max-width:90%}</style><h1>MC68000 — Atlas </h1><p>74 assembled examples. 67 normal instructions checked through real Musashi stepping on a synthetic ROM; 7 sensitive examples assembled only. These are not physical board tests.</p><p>CCR: U unchanged, R computed, S sticky zero, C conditional, ? undefined. * varies with operand form; these summaries are not a complete encoding table.</p><input id="q" placeholder="Search" oninput="for(const e of document.querySelectorAll('article'))e.hidden=!e.textContent.toLowerCase().includes(this.value.toLowerCase())"><main>
+<article><h2>ABCD</h2><p>BCD addition with extend</p><p><b>ABCD D1,D0</b> — C101</p><p>X N Z V C: R ? S ? R</p><p>01_ABCD.asm</p><pre>ORG $1400
+MOVEQ #$12,D0
+MOVEQ #$34,D1
+MOVE #4,CCR
+ABCD D1,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000046 after target instruction (host)</p>
+</article>
+<article><h2>ADD</h2><p>Binary addition</p><p><b>ADD.L D1,D0</b> — D081</p><p>X N Z V C: R R R R R</p><p>02_ADD.asm</p><pre>ORG $1400
+MOVEQ #5,D0
+MOVEQ #3,D1
+ADD.L D1,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000008 after target instruction (host)</p>
+</article>
+<article><h2>ADDA</h2><p>Add to address register</p><p><b>ADDA.L D0,A0</b> — D1C0</p><p>X N Z V C: U U U U U</p><p>03_ADDA.asm</p><pre>ORG $1400
+LEA $2000,A0
+MOVEQ #4,D0
+ADDA.L D0,A0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000004 after target instruction (host)</p>
+</article>
+<article><h2>ADDI</h2><p>Immediate addition</p><p><b>ADDI.L #3,D0</b> — 0680 0000 0003</p><p>X N Z V C: R R R R R</p><p>04_ADDI.asm</p><pre>ORG $1400
+MOVEQ #5,D0
+ADDI.L #3,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000008 after target instruction (host)</p>
+</article>
+<article><h2>ADDQ</h2><p>Quick add from 1 to 8</p><p><b>ADDQ.L #3,D0</b> — 5680</p><p>X N Z V C: R R R R R*</p><p>05_ADDQ.asm</p><pre>ORG $1400
+MOVEQ #5,D0
+ADDQ.L #3,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000008 after target instruction (host)</p>
+</article>
+<article><h2>ADDX</h2><p>Addition with extend X</p><p><b>ADDX.L D1,D0</b> — D181</p><p>X N Z V C: R R S R R</p><p>06_ADDX.asm</p><pre>ORG $1400
+MOVEQ #3,D0
+MOVEQ #4,D1
+MOVE #$14,CCR
+ADDX.L D1,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000008 after target instruction (host)</p>
+</article>
+<article><h2>AND</h2><p>Logical AND</p><p><b>AND.B D1,D0</b> — C001</p><p>X N Z V C: U R R 0 0</p><p>07_AND.asm</p><pre>ORG $1400
+MOVEQ #$5A,D0
+MOVEQ #$0F,D1
+AND.B D1,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $0000000A after target instruction (host)</p>
+</article>
+<article><h2>ANDI</h2><p>Immediate AND</p><p><b>ANDI.B #$0F,D0</b> — 0200 000F</p><p>X N Z V C: U R R 0 0*</p><p>08_ANDI.asm</p><pre>ORG $1400
+MOVEQ #$5A,D0
+ANDI.B #$0F,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $0000000A after target instruction (host)</p>
+</article>
+<article><h2>ASL</h2><p>Arithmetic shift left</p><p><b>ASL.L #1,D0</b> — E380</p><p>X N Z V C: R R R R R*</p><p>09_ASL.asm</p><pre>ORG $1400
+MOVEQ #3,D0
+ASL.L #1,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000006 after target instruction (host)</p>
+</article>
+<article><h2>ASR</h2><p>Arithmetic shift right</p><p><b>ASR.L #1,D0</b> — E280</p><p>X N Z V C: R R R 0 R*</p><p>10_ASR.asm</p><pre>ORG $1400
+MOVEQ #-8,D0
+ASR.L #1,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $FFFFFFFC after target instruction (host)</p>
+</article>
+<article><h2>Bcc</h2><p>Branch if CCR condition is true</p><p><b>BEQ.S TAKEN</b> — 6702</p><p>X N Z V C: U U U U U</p><p>11_BCC.asm</p><pre>ORG $1400
+MOVEQ #0,D0
+TST.L D0
+BEQ.S TAKEN
+MOVEQ #99,D0
+TAKEN: NOP
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000000 after target instruction (host)</p>
+</article>
+<article><h2>BCHG</h2><p>Toggle bit, Z reflects old bit</p><p><b>BCHG #2,D0</b> — 0840 0002</p><p>X N Z V C: U U R U U</p><p>12_BCHG.asm</p><pre>ORG $1400
+MOVEQ #4,D0
+BCHG #2,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000000 after target instruction (host)</p>
+</article>
+<article><h2>BCLR</h2><p>Clear bit, Z reflects old bit</p><p><b>BCLR #2,D0</b> — 0880 0002</p><p>X N Z V C: U U R U U</p><p>13_BCLR.asm</p><pre>ORG $1400
+MOVEQ #4,D0
+BCLR #2,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000000 after target instruction (host)</p>
+</article>
+<article><h2>BRA</h2><p>Unconditional branch</p><p><b>BRA.S TAKEN</b> — 6002</p><p>X N Z V C: U U U U U</p><p>14_BRA.asm</p><pre>ORG $1400
+MOVEQ #1,D0
+BRA.S TAKEN
+MOVEQ #99,D0
+TAKEN: NOP
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000001 after target instruction (host)</p>
+</article>
+<article><h2>BSET</h2><p>Set bit, Z reflects old bit</p><p><b>BSET #2,D0</b> — 08C0 0002</p><p>X N Z V C: U U R U U</p><p>15_BSET.asm</p><pre>ORG $1400
+MOVEQ #0,D0
+BSET #2,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000004 after target instruction (host)</p>
+</article>
+<article><h2>BSR</h2><p>Relative call, pushes return address</p><p><b>BSR.S SUBR</b> — 6102</p><p>X N Z V C: U U U U U</p><p>16_BSR.asm</p><pre>ORG $1400
+LEA $7E00,A7
+MOVEQ #1,D0
+BSR.S SUBR
+BRA.S FIN
+SUBR: ADDQ.L #1,D0
+RTS
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000001 after target instruction (host)</p>
+</article>
+<article><h2>BTST</h2><p>Test bit without changing it</p><p><b>BTST #2,D0</b> — 0800 0002</p><p>X N Z V C: U U R U U</p><p>17_BTST.asm</p><pre>ORG $1400
+MOVEQ #4,D0
+BTST #2,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000004 after target instruction (host)</p>
+</article>
+<article><h2>CHK</h2><p>Trap if Dn.W &lt; 0 or &gt; bound</p><p><b>CHK.W #5,D0</b> — 41BC 0005</p><p>X N Z V C: U C ? ? ?</p><p>18_CHK.asm</p><pre>ORG $1400
+MOVEQ #3,D0
+CHK.W #5,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000003 after target instruction (host)</p>
+</article>
+<article><h2>CLR</h2><p>Clear destination to zero</p><p><b>CLR.L D0</b> — 4280</p><p>X N Z V C: U 0 1 0 0</p><p>19_CLR.asm</p><pre>ORG $1400
+MOVEQ #5,D0
+CLR.L D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000000 after target instruction (host)</p>
+</article>
+<article><h2>CMP</h2><p>Compare by subtraction without storing</p><p><b>CMP.L D1,D0</b> — B081</p><p>X N Z V C: U R R R R</p><p>20_CMP.asm</p><pre>ORG $1400
+MOVEQ #5,D0
+MOVEQ #3,D1
+CMP.L D1,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000005 after target instruction (host)</p>
+</article>
+<article><h2>CMPA</h2><p>Compare address register</p><p><b>CMPA.L #$2000,A0</b> — B1FC 0000 2000</p><p>X N Z V C: U R R R R</p><p>21_CMPA.asm</p><pre>ORG $1400
+LEA $2000,A0
+MOVEQ #0,D0
+CMPA.L #$2000,A0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000000 after target instruction (host)</p>
+</article>
+<article><h2>CMPI</h2><p>Compare immediate</p><p><b>CMPI.L #5,D0</b> — 0C80 0000 0005</p><p>X N Z V C: U R R R R</p><p>22_CMPI.asm</p><pre>ORG $1400
+MOVEQ #5,D0
+CMPI.L #5,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000005 after target instruction (host)</p>
+</article>
+<article><h2>CMPM</h2><p>Compare postincrement memory operands</p><p><b>CMPM.W (A0)+,(A1)+</b> — B348</p><p>X N Z V C: U R R R R</p><p>23_CMPM.asm</p><pre>ORG $1400
+LEA $2000,A0
+LEA $2002,A1
+MOVE.W #$1234,(A0)
+MOVE.W #$1234,(A1)
+MOVEQ #0,D0
+CMPM.W (A0)+,(A1)+
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000000 after target instruction (host)</p>
+</article>
+<article><h2>DBcc</h2><p>If condition false, decrement low word</p><p><b>DBRA D0,FIN</b> — 51C8 0002</p><p>X N Z V C: U U U U U</p><p>24_DBCC.asm</p><pre>ORG $1400
+MOVEQ #2,D0
+DBRA D0,FIN
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000001 after target instruction (host)</p>
+</article>
+<article><h2>DIVS</h2><p>Signed 32 by 16 bit division</p><p><b>DIVS.W #3,D0</b> — 81FC 0003</p><p>X N Z V C: U C C C 0</p><p>25_DIVS.asm</p><pre>ORG $1400
+MOVEQ #-12,D0
+DIVS.W #3,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $0000FFFC after target instruction (host)</p>
+</article>
+<article><h2>DIVU</h2><p>Unsigned 32 by 16 bit division</p><p><b>DIVU.W #4,D0</b> — 80FC 0004</p><p>X N Z V C: U C C C 0</p><p>26_DIVU.asm</p><pre>ORG $1400
+MOVEQ #13,D0
+DIVU.W #4,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00010003 after target instruction (host)</p>
+</article>
+<article><h2>EOR</h2><p>Exclusive OR</p><p><b>EOR.B D1,D0</b> — B300</p><p>X N Z V C: U R R 0 0</p><p>27_EOR.asm</p><pre>ORG $1400
+MOVEQ #$55,D0
+MOVEQ #$0F,D1
+EOR.B D1,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $0000005A after target instruction (host)</p>
+</article>
+<article><h2>EORI</h2><p>Immediate exclusive OR</p><p><b>EORI.B #$0F,D0</b> — 0A00 000F</p><p>X N Z V C: U R R 0 0*</p><p>28_EORI.asm</p><pre>ORG $1400
+MOVEQ #$55,D0
+EORI.B #$0F,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $0000005A after target instruction (host)</p>
+</article>
+<article><h2>EXG</h2><p>Exchange two 32-bit registers</p><p><b>EXG D0,D1</b> — C141</p><p>X N Z V C: U U U U U</p><p>29_EXG.asm</p><pre>ORG $1400
+MOVEQ #1,D0
+MOVEQ #2,D1
+EXG D0,D1
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000002 after target instruction (host)</p>
+</article>
+<article><h2>EXT</h2><p>Sign extension</p><p><b>EXT.W D0</b> — 4880</p><p>X N Z V C: U R R 0 0</p><p>30_EXT.asm</p><pre>ORG $1400
+MOVEQ #0,D0
+MOVE.B #$80,D0
+EXT.W D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $0000FF80 after target instruction (host)</p>
+</article>
+<article><h2>ILLEGAL</h2><p>Raise illegal instruction exception</p><p><b>ILLEGAL</b> — 4AFC</p><p>X N Z V C: exception*</p><p>31_ILLEGAL.asm</p><pre>ORG $1400
+MOVEQ #0,D0
+    ILLEGAL
+FIN: BRA.S FIN
+</pre>
+<p>Sensitive example; assemble only in host tests, step manually on target.</p>
+</article>
+<article><h2>JMP</h2><p>Jump to effective address</p><p><b>JMP FIN</b> — 4EF9 0000 1408</p><p>X N Z V C: U U U U U</p><p>32_JMP.asm</p><pre>ORG $1400
+MOVEQ #1,D0
+JMP FIN
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000001 after target instruction (host)</p>
+</article>
+<article><h2>JSR</h2><p>Call, pushes return address</p><p><b>JSR SUBR</b> — 4EB9 0000 1410</p><p>X N Z V C: U U U U U</p><p>33_JSR.asm</p><pre>ORG $1400
+LEA $7E00,A7
+MOVEQ #1,D0
+JSR SUBR
+BRA.S FIN
+SUBR: ADDQ.L #1,D0
+RTS
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000001 after target instruction (host)</p>
+</article>
+<article><h2>LEA</h2><p>Load effective address</p><p><b>LEA $2000,A0</b> — 41F9 0000 2000</p><p>X N Z V C: U U U U U</p><p>34_LEA.asm</p><pre>ORG $1400
+MOVEQ #0,D0
+LEA $2000,A0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000000 after target instruction (host)</p>
+</article>
+<article><h2>LINK</h2><p>Create stack frame</p><p><b>LINK A6,#-8</b> — 4E56 FFF8</p><p>X N Z V C: U U U U U</p><p>35_LINK.asm</p><pre>ORG $1400
+LEA $7E00,A7
+LEA $2000,A6
+MOVEQ #0,D0
+LINK A6,#-8
+UNLK A6
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000000 after target instruction (host)</p>
+</article>
+<article><h2>LSL</h2><p>Logical shift left</p><p><b>LSL.L #1,D0</b> — E388</p><p>X N Z V C: R R R 0 R*</p><p>36_LSL.asm</p><pre>ORG $1400
+MOVEQ #3,D0
+LSL.L #1,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000006 after target instruction (host)</p>
+</article>
+<article><h2>LSR</h2><p>Logical shift right</p><p><b>LSR.L #1,D0</b> — E288</p><p>X N Z V C: R R R 0 R*</p><p>37_LSR.asm</p><pre>ORG $1400
+MOVEQ #8,D0
+LSR.L #1,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000004 after target instruction (host)</p>
+</article>
+<article><h2>MOVE</h2><p>Transfer data</p><p><b>MOVE.W #$1234,D0</b> — 303C 1234</p><p>X N Z V C: U R R 0 0*</p><p>38_MOVE.asm</p><pre>ORG $1400
+MOVEQ #0,D0
+MOVE.W #$1234,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00001234 after target instruction (host)</p>
+</article>
+<article><h2>MOVEA</h2><p>Move to address register</p><p><b>MOVEA.L #$2000,A0</b> — 207C 0000 2000</p><p>X N Z V C: U U U U U</p><p>39_MOVEA.asm</p><pre>ORG $1400
+MOVEQ #0,D0
+MOVEA.L #$2000,A0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000000 after target instruction (host)</p>
+</article>
+<article><h2>MOVEM</h2><p>Move multiple registers</p><p><b>MOVEM.L (A0),D0-D1</b> — 4CD0 0003</p><p>X N Z V C: U U U U U</p><p>40_MOVEM.asm</p><pre>ORG $1400
+MOVEQ #1,D0
+MOVEQ #2,D1
+LEA $2000,A0
+MOVEM.L D0-D1,(A0)
+MOVEQ #0,D0
+MOVEQ #0,D1
+MOVEM.L (A0),D0-D1
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000001 after target instruction (host)</p>
+</article>
+<article><h2>MOVEP</h2><p>Move bytes at alternate addresses</p><p><b>MOVEP.W 0(A0),D0</b> — 0108 0000</p><p>X N Z V C: U U U U U</p><p>41_MOVEP.asm</p><pre>ORG $1400
+LEA $2000,A0
+MOVE.B #$12,(A0)
+MOVE.B #$34,2(A0)
+MOVEQ #0,D0
+MOVEP.W 0(A0),D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00001234 after target instruction (host)</p>
+</article>
+<article><h2>MOVEQ</h2><p>Load sign-extended immediate</p><p><b>MOVEQ #-5,D0</b> — 70FB</p><p>X N Z V C: U R R 0 0</p><p>42_MOVEQ.asm</p><pre>ORG $1400
+MOVEQ #0,D0
+MOVEQ #-5,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $FFFFFFFB after target instruction (host)</p>
+</article>
+<article><h2>MULS</h2><p>Signed product of two words</p><p><b>MULS.W #3,D0</b> — C1FC 0003</p><p>X N Z V C: U R R 0 0</p><p>43_MULS.asm</p><pre>ORG $1400
+MOVEQ #-6,D0
+MULS.W #3,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $FFFFFFEE after target instruction (host)</p>
+</article>
+<article><h2>MULU</h2><p>Unsigned product of two words</p><p><b>MULU.W #3,D0</b> — C0FC 0003</p><p>X N Z V C: U R R 0 0</p><p>44_MULU.asm</p><pre>ORG $1400
+MOVEQ #6,D0
+MULU.W #3,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000012 after target instruction (host)</p>
+</article>
+<article><h2>NBCD</h2><p>BCD negate with X</p><p><b>NBCD D0</b> — 4800</p><p>X N Z V C: R ? S ? R</p><p>45_NBCD.asm</p><pre>ORG $1400
+MOVEQ #$12,D0
+MOVE #4,CCR
+NBCD D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000088 after target instruction (host)</p>
+</article>
+<article><h2>NEG</h2><p>Arithmetic negate</p><p><b>NEG.L D0</b> — 4480</p><p>X N Z V C: R R R R R</p><p>46_NEG.asm</p><pre>ORG $1400
+MOVEQ #5,D0
+NEG.L D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $FFFFFFFB after target instruction (host)</p>
+</article>
+<article><h2>NEGX</h2><p>Negate with extend X</p><p><b>NEGX.L D0</b> — 4080</p><p>X N Z V C: R R S R R</p><p>47_NEGX.asm</p><pre>ORG $1400
+MOVEQ #5,D0
+MOVE #$14,CCR
+NEGX.L D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $FFFFFFFA after target instruction (host)</p>
+</article>
+<article><h2>NOP</h2><p>No operation</p><p><b>NOP</b> — 4E71</p><p>X N Z V C: U U U U U</p><p>48_NOP.asm</p><pre>ORG $1400
+MOVEQ #5,D0
+NOP
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000005 after target instruction (host)</p>
+</article>
+<article><h2>NOT</h2><p>Bitwise complement</p><p><b>NOT.B D0</b> — 4600</p><p>X N Z V C: U R R 0 0</p><p>49_NOT.asm</p><pre>ORG $1400
+MOVEQ #0,D0
+NOT.B D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $000000FF after target instruction (host)</p>
+</article>
+<article><h2>OR</h2><p>Logical OR</p><p><b>OR.B D1,D0</b> — 8001</p><p>X N Z V C: U R R 0 0</p><p>50_OR.asm</p><pre>ORG $1400
+MOVEQ #$50,D0
+MOVEQ #$0F,D1
+OR.B D1,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $0000005F after target instruction (host)</p>
+</article>
+<article><h2>ORI</h2><p>Immediate OR</p><p><b>ORI.B #$0F,D0</b> — 0000 000F</p><p>X N Z V C: U R R 0 0*</p><p>51_ORI.asm</p><pre>ORG $1400
+MOVEQ #$50,D0
+ORI.B #$0F,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $0000005F after target instruction (host)</p>
+</article>
+<article><h2>PEA</h2><p>Push effective address</p><p><b>PEA $2000</b> — 4879 0000 2000</p><p>X N Z V C: U U U U U</p><p>52_PEA.asm</p><pre>ORG $1400
+LEA $7E00,A7
+MOVEQ #0,D0
+PEA $2000
+ADDQ.L #4,A7
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000000 after target instruction (host)</p>
+</article>
+<article><h2>RESET</h2><p>Reset peripherals, privileged</p><p><b>RESET</b> — 4E70</p><p>X N Z V C: U U U U U</p><p>53_RESET.asm</p><pre>ORG $1400
+MOVEQ #0,D0
+RESET
+FIN: BRA.S FIN
+</pre>
+<p>Sensitive example; assemble only in host tests, step manually on target.</p>
+</article>
+<article><h2>ROL</h2><p>Rotate left without X</p><p><b>ROL.B #1,D0</b> — E318</p><p>X N Z V C: U R R 0 R</p><p>54_ROL.asm</p><pre>ORG $1400
+MOVEQ #0,D0
+MOVE.B #$81,D0
+ROL.B #1,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000003 after target instruction (host)</p>
+</article>
+<article><h2>ROR</h2><p>Rotate right without X</p><p><b>ROR.B #1,D0</b> — E218</p><p>X N Z V C: U R R 0 R</p><p>55_ROR.asm</p><pre>ORG $1400
+MOVEQ #1,D0
+ROR.B #1,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000080 after target instruction (host)</p>
+</article>
+<article><h2>ROXL</h2><p>Rotate left through X</p><p><b>ROXL.B #1,D0</b> — E310</p><p>X N Z V C: R R R 0 R*</p><p>56_ROXL.asm</p><pre>ORG $1400
+MOVEQ #$40,D0
+MOVE #$10,CCR
+ROXL.B #1,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000081 after target instruction (host)</p>
+</article>
+<article><h2>ROXR</h2><p>Rotate right through X</p><p><b>ROXR.B #1,D0</b> — E210</p><p>X N Z V C: R R R 0 R*</p><p>57_ROXR.asm</p><pre>ORG $1400
+MOVEQ #2,D0
+MOVE #$10,CCR
+ROXR.B #1,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000081 after target instruction (host)</p>
+</article>
+<article><h2>RTE</h2><p>Restore SR and PC, privileged</p><p><b>RTE</b> — 4E73</p><p>X N Z V C: SR</p><p>58_RTE.asm</p><pre>ORG $1400
+LEA $7E00,A7
+MOVE.L #FIN,-(A7)
+MOVE.W #$2700,-(A7)
+MOVEQ #0,D0
+RTE
+FIN: BRA.S FIN
+</pre>
+<p>Sensitive example; assemble only in host tests, step manually on target.</p>
+</article>
+<article><h2>RTR</h2><p>Restore CCR and PC</p><p><b>RTR</b> — 4E77</p><p>X N Z V C: CCR</p><p>59_RTR.asm</p><pre>ORG $1400
+LEA $7E00,A7
+MOVE.L #FIN,-(A7)
+MOVE.W #$0004,-(A7)
+MOVEQ #0,D0
+RTR
+FIN: BRA.S FIN
+</pre>
+<p>Sensitive example; assemble only in host tests, step manually on target.</p>
+</article>
+<article><h2>RTS</h2><p>Return from subroutine</p><p><b>RTS</b> — 4E75</p><p>X N Z V C: U U U U U</p><p>60_RTS.asm</p><pre>ORG $1400
+LEA $7E00,A7
+MOVE.L #FIN,-(A7)
+MOVEQ #0,D0
+RTS
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000000 after target instruction (host)</p>
+</article>
+<article><h2>SBCD</h2><p>BCD subtraction with X</p><p><b>SBCD D1,D0</b> — 8101</p><p>X N Z V C: R ? S ? R</p><p>61_SBCD.asm</p><pre>ORG $1400
+MOVEQ #$42,D0
+MOVEQ #$12,D1
+MOVE #4,CCR
+SBCD D1,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000030 after target instruction (host)</p>
+</article>
+<article><h2>Scc</h2><p>Byte FF if condition true, otherwise 00</p><p><b>SEQ D0</b> — 57C0</p><p>X N Z V C: U U U U U</p><p>62_SCC.asm</p><pre>ORG $1400
+MOVEQ #0,D0
+TST.L D0
+SEQ D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $000000FF after target instruction (host)</p>
+</article>
+<article><h2>STOP</h2><p>Load SR and stop CPU, privileged</p><p><b>STOP #$2700</b> — 4E72 2700</p><p>X N Z V C: SR</p><p>63_STOP.asm</p><pre>ORG $1400
+MOVEQ #0,D0
+STOP #$2700
+FIN: BRA.S FIN
+</pre>
+<p>Sensitive example; assemble only in host tests, step manually on target.</p>
+</article>
+<article><h2>SUB</h2><p>Binary subtraction</p><p><b>SUB.L D1,D0</b> — 9081</p><p>X N Z V C: R R R R R</p><p>64_SUB.asm</p><pre>ORG $1400
+MOVEQ #5,D0
+MOVEQ #3,D1
+SUB.L D1,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000002 after target instruction (host)</p>
+</article>
+<article><h2>SUBA</h2><p>Subtract from address register</p><p><b>SUBA.L D0,A0</b> — 91C0</p><p>X N Z V C: U U U U U</p><p>65_SUBA.asm</p><pre>ORG $1400
+LEA $2004,A0
+MOVEQ #4,D0
+SUBA.L D0,A0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000004 after target instruction (host)</p>
+</article>
+<article><h2>SUBI</h2><p>Immediate subtraction</p><p><b>SUBI.L #3,D0</b> — 0480 0000 0003</p><p>X N Z V C: R R R R R</p><p>66_SUBI.asm</p><pre>ORG $1400
+MOVEQ #5,D0
+SUBI.L #3,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000002 after target instruction (host)</p>
+</article>
+<article><h2>SUBQ</h2><p>Quick subtract from 1 to 8</p><p><b>SUBQ.L #3,D0</b> — 5780</p><p>X N Z V C: R R R R R*</p><p>67_SUBQ.asm</p><pre>ORG $1400
+MOVEQ #5,D0
+SUBQ.L #3,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000002 after target instruction (host)</p>
+</article>
+<article><h2>SUBX</h2><p>Subtract with extend X</p><p><b>SUBX.L D1,D0</b> — 9181</p><p>X N Z V C: R R S R R</p><p>68_SUBX.asm</p><pre>ORG $1400
+MOVEQ #5,D0
+MOVEQ #3,D1
+MOVE #$14,CCR
+SUBX.L D1,D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000001 after target instruction (host)</p>
+</article>
+<article><h2>SWAP</h2><p>Exchange upper and lower words of Dn</p><p><b>SWAP D0</b> — 4840</p><p>X N Z V C: U R R 0 0</p><p>69_SWAP.asm</p><pre>ORG $1400
+MOVE.L #$12345678,D0
+SWAP D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $56781234 after target instruction (host)</p>
+</article>
+<article><h2>TAS</h2><p>Test byte then set bit 7</p><p><b>TAS D0</b> — 4AC0</p><p>X N Z V C: U R R 0 0</p><p>70_TAS.asm</p><pre>ORG $1400
+MOVEQ #0,D0
+TAS D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000080 after target instruction (host)</p>
+</article>
+<article><h2>TRAP</h2><p>Software exception vector 32+n</p><p><b>TRAP #0</b> — 4E40</p><p>X N Z V C: exception*</p><p>71_TRAP.asm</p><pre>ORG $1400
+MOVEQ #0,D0
+TRAP #0
+FIN: BRA.S FIN
+</pre>
+<p>Sensitive example; assemble only in host tests, step manually on target.</p>
+</article>
+<article><h2>TRAPV</h2><p>Trap if overflow V is set</p><p><b>TRAPV</b> — 4E76</p><p>X N Z V C: exception*</p><p>72_TRAPV.asm</p><pre>ORG $1400
+MOVEQ #0,D0
+MOVE #2,CCR
+TRAPV
+FIN: BRA.S FIN
+</pre>
+<p>Sensitive example; assemble only in host tests, step manually on target.</p>
+</article>
+<article><h2>TST</h2><p>Test sign and zero</p><p><b>TST.L D0</b> — 4A80</p><p>X N Z V C: U R R 0 0</p><p>73_TST.asm</p><pre>ORG $1400
+MOVEQ #-1,D0
+TST.L D0
+FIN: BRA.S FIN
+</pre>
+<p>D0: $FFFFFFFF after target instruction (host)</p>
+</article>
+<article><h2>UNLK</h2><p>Release stack frame</p><p><b>UNLK A6</b> — 4E5E</p><p>X N Z V C: U U U U U</p><p>74_UNLK.asm</p><pre>ORG $1400
+LEA $7E00,A7
+LEA $2000,A6
+LINK A6,#-8
+MOVEQ #0,D0
+UNLK A6
+FIN: BRA.S FIN
+</pre>
+<p>D0: $00000000 after target instruction (host)</p>
+</article>
+</main><p>Motorola M68000 Family Programmer’s Reference Manual (1992), MC68000 subset; <a href="https://archive.decromancer.ca/bitsavers.org/components/motorola/68000/M68000PM_AD_Rev_1_Programmers_Reference_Manual_1992.pdf">reference</a>.</p></html>

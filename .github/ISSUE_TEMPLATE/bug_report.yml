@@ -1,0 +1,28 @@
+name: "Bug / Anomalie"
+description: "Signaler un bug reproductible / Report a reproducible bug"
+title: "[Bug] "
+body:
+  - type: textarea
+    id: hardware
+    attributes:
+      label: "Matériel et versions / Hardware and versions"
+      description: "Exact board model, firmware beta version, Arduino core, SD/Wi-Fi state."
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: "Étapes / Steps to reproduce"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Résultat attendu et observé / Expected and observed result"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Logs ou captures anonymisés / Sanitized logs or screenshots"
+      description: "No credentials, personal information or ROM images."

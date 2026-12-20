@@ -1,0 +1,4 @@
+10 A=7
+20 B=3
+30 PRINT A+B
+40 PRINT A*B

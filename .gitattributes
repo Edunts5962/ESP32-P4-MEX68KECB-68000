@@ -1,2 +1,5 @@
-# Auto detect text files and perform LF normalization
 * text=auto
+*.ino text eol=lf
+*.sh text eol=lf
+*.s19 text eol=lf
+*.zip binary

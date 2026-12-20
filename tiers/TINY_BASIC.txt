@@ -1,0 +1,17 @@
+Tiny BASIC for the Motorola MC68000, MEX68KECB, Gordon Brandly.
+Version 1.2, 1985-04-09. See TBI68K.ASM and READ.ME in the original disk.
+Copyright (C) 1984 Gordon Brandly. Personal-use distribution only.
+Historical disk:
+https://github.com/douggilliland/Retro-Computers/tree/39f0de2bdf5cb93888f7bc90ad69e3cfeeba5adf/68000/ReferenceDesigns/MECB/tbi68k12
+Cold start $0900. Assembled code length 2966 bytes. The S9 trailer has
+address zero; use the actual START symbol in the original source.
+SHA-256 of the decoded contiguous image:
+22793f7912b7903628fecfbafa8993c1b29559eb9e7feed8bb4ccbb6c881d50f
+
+Six numbered listings come from the disk's TXT files. Leading/trailing
+whitespace was normalized; program statements and numbers were retained.
+The remaining BASIC listings are new exercises and reimplementations.
+References for period games: David H. Ahl, BASIC Computer Games (1978).
+The ASCII to hexadecimal machine-code exercise follows Motorola
+MEX68KECB/D2, figure 4-13. Tape operation: sections 4.5 and 6.4.
+https://www.bitsavers.org/components/motorola/68000/MEX68KECB/MEX68KECB_D2_EduCompBd_Jul82.pdf

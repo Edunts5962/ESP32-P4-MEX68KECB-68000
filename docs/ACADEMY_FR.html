@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>68000 Academy — 60 exercices guidés</title><link rel="stylesheet" href="guide.css"></head><body><main><p><strong>Archive pédagogique historique / Historical teaching archive.</strong> <a href="../academy/ACADEMY_RC10_FR.html">catalogue actif / active catalog (74 ASM)</a></p>
+<nav><a href="ACADEMY_EN.html">EN</a> · <a href="UTILISATION_FR.md">Guide</a></nav><h1>68000 Academy — 60 exercices guidés</h1>
+<p>Depuis la v1.7.0, les nouvelles validations sont enregistrées en NVS. Vérifiez la progression après extinction et redémarrage.</p>
+<p>Sur le LCD : Accueil → Apprendre → 68000 ACADEMY. NIVEAU change de chapitre ; &lt; et &gt; sélectionnent un exercice dans ce niveau. CHARGER installe le code choisi. Suivre la touche jaune. DEMO exécute les actions attendues automatiquement toutes les 750 ms environ ; PAUSE/REPRISE commande la progression. LIBRE ouvre DEBUG en pause, sans validation guidée. RST recommence la leçon et ne redémarre pas TUTOR. Le compteur de validation est limité à la session et inclut les démonstrations : il atteste la concordance de l’état du processeur, non le niveau de l’apprenant. Le chargement remplace les zones de RAM concernées : sauvegarder son travail avant de commencer.</p><p>Les nouveaux exercices partagent le point d’entrée $2400 et la zone de données $2800 ; certains utilisent la pile superviseur et les registres du PI/T. L’adresse du code n’est pas l’adresse du résultat. Le motif d’entrée du port C est $34, car PC0 est relié à la cassette au repos. Les six exercices historiques conservent leurs adresses. Les sources et S-Records sont disponibles hors ligne dans cette archive, sans copie sur la SD.</p>
+<h2>1. Découverte</h2><ol>
+<li><b>Compteur et RAM</b> — D0 puis RAM $1100 = 01. <a href="../exemples/compteur.asm">ASM</a> · <a href="../exemples/compteur.s19">S19</a></li>
+<li><b>Drapeaux CCR</b> — N, V, C, X et Z selon les opérations. <a href="../exemples/drapeaux_ccr.asm">ASM</a> · <a href="../exemples/drapeaux_ccr.s19">S19</a></li>
+<li><b>Retenue 255 + 1</b> — D0 = 0, X=Z=C=1. <a href="../exemples/carry.asm">ASM</a> · <a href="../exemples/carry.s19">S19</a></li>
+<li><b>Zéro sur un octet</b> — D0 = FFFFFF00, RAM $1500 = 00. <a href="../exemples/zero_octet.asm">ASM</a> · <a href="../exemples/zero_octet.s19">S19</a></li>
+<li><details><summary><b>Valeur signee</b> — D0 = $FFFFFFFB, SR &amp; $F = $8</summary><p><a href="../academy/07_academy1.asm">ASM</a> · <a href="../academy/07_academy1.s19">S19</a></p><pre>; Valeur signee / Signed immediate
+; Academy level 1
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #-5,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #-5,D0</code> → D0=$FFFFFFFB, SR &amp; $F = $8</li>
+</ol></details></li>
+<li><details><summary><b>Mot et octet faible</b> — D0 = $1234ABCD</summary><p><a href="../academy/08_academy2.asm">ASM</a> · <a href="../academy/08_academy2.s19">S19</a></p><pre>; Mot et octet faible / Word and low byte
+; Academy level 1
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVE.L #$12345678,D0
+    MOVE.W #$ABCD,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVE.L #$12345678,D0</code> → D0=$12345678</li>
+<li><code>MOVE.W #$ABCD,D0</code> → D0=$1234ABCD</li>
+</ol></details></li>
+<li><details><summary><b>Rotation circulaire</b> — D0 = $00000004, $2800 = $04</summary><p><a href="../academy/09_academy3.asm">ASM</a> · <a href="../academy/09_academy3.s19">S19</a></p><pre>; Rotation circulaire / Circular rotation
+; Academy level 1
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #1,D0
+    ROL.B #1,D0
+    ROL.B #1,D0
+    MOVE.B D0,$2800.W
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #1,D0</code> → D0=$00000001, SR &amp; $F = $0</li>
+<li><code>ROL.B #1,D0</code> → D0=$00000002, SR &amp; $F = $0</li>
+<li><code>ROL.B #1,D0</code> → D0=$00000004, SR &amp; $F = $0</li>
+<li><code>MOVE.B D0,$2800.W</code> → D0=$00000004, $2800=$04</li>
+</ol></details></li>
+<li><details><summary><b>Ecriture octet</b> — D0 = $0000002A</summary><p><a href="../academy/10_academy4.asm">ASM</a> · <a href="../academy/10_academy4.s19">S19</a></p><pre>; Ecriture octet / Byte store
+; Academy level 1
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #42,D0
+    MOVE.B D0,$2800.W
+    MOVEQ #0,D0
+    MOVE.B $2800.W,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #42,D0</code> → D0=$0000002A, SR &amp; $F = $0</li>
+<li><code>MOVE.B D0,$2800.W</code> → D0=$0000002A, $2800=$2A</li>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVE.B $2800.W,D0</code> → D0=$0000002A</li>
+</ol></details></li>
+<li><details><summary><b>Ordre des octets</b> — D0 = $00001234</summary><p><a href="../academy/11_academy5.asm">ASM</a> · <a href="../academy/11_academy5.s19">S19</a></p><pre>; Ordre des octets / Big endian word
+; Academy level 1
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVE.W #$1234,$2800.W
+    MOVEQ #0,D0
+    MOVE.W $2800.W,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVE.W #$1234,$2800.W</code> → D0=$00000000, $2800=$12</li>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000</li>
+<li><code>MOVE.W $2800.W,D0</code> → D0=$00001234</li>
+</ol></details></li>
+<li><details><summary><b>Mot long en RAM</b> — D0 = $12345678</summary><p><a href="../academy/12_academy6.asm">ASM</a> · <a href="../academy/12_academy6.s19">S19</a></p><pre>; Mot long en RAM / Longword in RAM
+; Academy level 1
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVE.L #$12345678,$2800.W
+    MOVE.L $2800.W,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVE.L #$12345678,$2800.W</code> → D0=$00000000, $2800=$12</li>
+<li><code>MOVE.L $2800.W,D0</code> → D0=$12345678</li>
+</ol></details></li>
+</ol>
+<h2>2. Programmation</h2><ol>
+<li><b>Sous-programme BSR</b> — OVER exécute BSR, ADDQ et RTS. <a href="../exemples/sous_programme.asm">ASM</a> · <a href="../exemples/sous_programme.s19">S19</a></li>
+<li><details><summary><b>Masque AND</b> — D0 = $0000000A, SR &amp; $F = $0</summary><p><a href="../academy/13_academy7.asm">ASM</a> · <a href="../academy/13_academy7.s19">S19</a></p><pre>; Masque AND / AND mask
+; Academy level 2
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #90,D0
+    ANDI.B #$0F,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #90,D0</code> → D0=$0000005A, SR &amp; $F = $0</li>
+<li><code>ANDI.B #$0F,D0</code> → D0=$0000000A, SR &amp; $F = $0</li>
+</ol></details></li>
+<li><details><summary><b>Combinaison OR</b> — D0 = $00000052, SR &amp; $F = $0</summary><p><a href="../academy/14_academy8.asm">ASM</a> · <a href="../academy/14_academy8.s19">S19</a></p><pre>; Combinaison OR / OR bits
+; Academy level 2
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #18,D0
+    ORI.B #$40,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #18,D0</code> → D0=$00000012, SR &amp; $F = $0</li>
+<li><code>ORI.B #$40,D0</code> → D0=$00000052, SR &amp; $F = $0</li>
+</ol></details></li>
+<li><details><summary><b>Bascule XOR</b> — D0 = $000000AA, SR &amp; $F = $8</summary><p><a href="../academy/15_academy9.asm">ASM</a> · <a href="../academy/15_academy9.s19">S19</a></p><pre>; Bascule XOR / XOR toggle
+; Academy level 2
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #85,D0
+    EORI.B #$FF,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #85,D0</code> → D0=$00000055, SR &amp; $F = $0</li>
+<li><code>EORI.B #$FF,D0</code> → D0=$000000AA, SR &amp; $F = $8</li>
+</ol></details></li>
+<li><details><summary><b>Complement logique</b> — D0 = $000000AA, SR &amp; $F = $8</summary><p><a href="../academy/16_academy10.asm">ASM</a> · <a href="../academy/16_academy10.s19">S19</a></p><pre>; Complement logique / Bit complement
+; Academy level 2
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #85,D0
+    NOT.B D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #85,D0</code> → D0=$00000055, SR &amp; $F = $0</li>
+<li><code>NOT.B D0</code> → D0=$000000AA, SR &amp; $F = $8</li>
+</ol></details></li>
+<li><details><summary><b>Test de bit</b> — D0 = $00000004, SR &amp; $4 = $4</summary><p><a href="../academy/17_academy11.asm">ASM</a> · <a href="../academy/17_academy11.s19">S19</a></p><pre>; Test de bit / Bit test
+; Academy level 2
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #4,D0
+    BTST #2,D0
+    BTST #1,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #4,D0</code> → D0=$00000004, SR &amp; $F = $0</li>
+<li><code>BTST #2,D0</code> → D0=$00000004, SR &amp; $4 = $0</li>
+<li><code>BTST #1,D0</code> → D0=$00000004, SR &amp; $4 = $4</li>
+</ol></details></li>
+<li><details><summary><b>Mise a un et zero</b> — D0 = $00000000, SR &amp; $4 = $0</summary><p><a href="../academy/18_academy12.asm">ASM</a> · <a href="../academy/18_academy12.s19">S19</a></p><pre>; Mise a un et zero / Set and clear bit
+; Academy level 2
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #0,D0
+    BSET #5,D0
+    BCLR #5,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>BSET #5,D0</code> → D0=$00000020, SR &amp; $4 = $4</li>
+<li><code>BCLR #5,D0</code> → D0=$00000000, SR &amp; $4 = $0</li>
+</ol></details></li>
+<li><details><summary><b>Decalage gauche</b> — D0 = $00000000, SR &amp; $1F = $15</summary><p><a href="../academy/19_academy13.asm">ASM</a> · <a href="../academy/19_academy13.s19">S19</a></p><pre>; Decalage gauche / Logical left shift
+; Academy level 2
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #64,D0
+    LSL.B #1,D0
+    LSL.B #1,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #64,D0</code> → D0=$00000040, SR &amp; $F = $0</li>
+<li><code>LSL.B #1,D0</code> → D0=$00000080, SR &amp; $1F = $8</li>
+<li><code>LSL.B #1,D0</code> → D0=$00000000, SR &amp; $1F = $15</li>
+</ol></details></li>
+<li><details><summary><b>Decalage arithmetique</b> — D0 = $FFFFFFFC, SR &amp; $1F = $8</summary><p><a href="../academy/20_academy14.asm">ASM</a> · <a href="../academy/20_academy14.s19">S19</a></p><pre>; Decalage arithmetique / Arithmetic shift
+; Academy level 2
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #-8,D0
+    ASR.L #1,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #-8,D0</code> → D0=$FFFFFFF8, SR &amp; $F = $8</li>
+<li><code>ASR.L #1,D0</code> → D0=$FFFFFFFC, SR &amp; $1F = $8</li>
+</ol></details></li>
+<li><details><summary><b>Branchement pris</b> — D0 = $00000007</summary><p><a href="../academy/21_academy15.asm">ASM</a> · <a href="../academy/21_academy15.s19">S19</a></p><pre>; Branchement pris / Taken branch
+; Academy level 2
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #0,D0
+    TST.L D0
+    BEQ.S cible
+    MOVEQ #99,D0
+cible: MOVEQ #7,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>TST.L D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>BEQ.S cible</code> → D0=$00000000</li>
+<li><code>cible: MOVEQ #7,D0</code> → D0=$00000007</li>
+</ol></details></li>
+<li><details><summary><b>Branchement non pris</b> — D0 = $00000007</summary><p><a href="../academy/22_academy16.asm">ASM</a> · <a href="../academy/22_academy16.s19">S19</a></p><pre>; Branchement non pris / Untaken branch
+; Academy level 2
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #1,D0
+    TST.L D0
+    BEQ.S cible
+    MOVEQ #7,D0
+cible: NOP
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #1,D0</code> → D0=$00000001, SR &amp; $F = $0</li>
+<li><code>TST.L D0</code> → D0=$00000001, SR &amp; $F = $0</li>
+<li><code>BEQ.S cible</code> → D0=$00000001</li>
+<li><code>MOVEQ #7,D0</code> → D0=$00000007, SR &amp; $F = $0</li>
+<li><code>cible: NOP</code> → D0=$00000007</li>
+</ol></details></li>
+<li><details><summary><b>Comparaison signee</b> — D0 = $FFFFFFFF, D1 = $FF</summary><p><a href="../academy/23_academy17.asm">ASM</a> · <a href="../academy/23_academy17.s19">S19</a></p><pre>; Comparaison signee / Signed comparison
+; Academy level 2
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #-1,D0
+    CMPI.L #1,D0
+    SLT D1
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #-1,D0</code> → D0=$FFFFFFFF, SR &amp; $F = $8</li>
+<li><code>CMPI.L #1,D0</code> → D0=$FFFFFFFF, SR &amp; $F = $8</li>
+<li><code>SLT D1</code> → D0=$FFFFFFFF, D1=$FF</li>
+</ol></details></li>
+<li><details><summary><b>Adresse indirecte</b> — D0 = $0000002A, $2800 = $2A</summary><p><a href="../academy/24_academy18.asm">ASM</a> · <a href="../academy/24_academy18.s19">S19</a></p><pre>; Adresse indirecte / Indirect addressing
+; Academy level 2
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    LEA $2800.W,A0
+    MOVEQ #42,D0
+    MOVE.B D0,(A0)
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>LEA $2800.W,A0</code> → D0=$00000000, A0=$2800</li>
+<li><code>MOVEQ #42,D0</code> → D0=$0000002A, SR &amp; $F = $0</li>
+<li><code>MOVE.B D0,(A0)</code> → D0=$0000002A, $2800=$2A</li>
+</ol></details></li>
+<li><details><summary><b>Post-incrementation</b> — D0 = $00000009, A0 = $2801, $2800 = $09</summary><p><a href="../academy/25_academy19.asm">ASM</a> · <a href="../academy/25_academy19.s19">S19</a></p><pre>; Post-incrementation / Postincrement
+; Academy level 2
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    LEA $2800.W,A0
+    MOVEQ #9,D0
+    MOVE.B D0,(A0)+
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>LEA $2800.W,A0</code> → D0=$00000000, A0=$2800</li>
+<li><code>MOVEQ #9,D0</code> → D0=$00000009, SR &amp; $F = $0</li>
+<li><code>MOVE.B D0,(A0)+</code> → D0=$00000009, A0=$2801, $2800=$09</li>
+</ol></details></li>
+<li><details><summary><b>Pre-decrementation</b> — D0 = $00000011, A0 = $2800, $2801 = $11</summary><p><a href="../academy/26_academy20.asm">ASM</a> · <a href="../academy/26_academy20.s19">S19</a></p><pre>; Pre-decrementation / Predecrement
+; Academy level 2
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    LEA $2802.W,A0
+    MOVEQ #17,D0
+    MOVE.W D0,-(A0)
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>LEA $2802.W,A0</code> → D0=$00000000, A0=$2802</li>
+<li><code>MOVEQ #17,D0</code> → D0=$00000011, SR &amp; $F = $0</li>
+<li><code>MOVE.W D0,-(A0)</code> → D0=$00000011, A0=$2800, $2801=$11</li>
+</ol></details></li>
+</ol>
+<h2>3. Algorithmique</h2><ol>
+<li><details><summary><b>Somme de trois termes</b> — D0 = $0000000C</summary><p><a href="../academy/27_academy21.asm">ASM</a> · <a href="../academy/27_academy21.s19">S19</a></p><pre>; Somme de trois termes / Sum of three terms
+; Academy level 3
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #3,D0
+    ADDI.L #4,D0
+    ADDI.L #5,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #3,D0</code> → D0=$00000003, SR &amp; $F = $0</li>
+<li><code>ADDI.L #4,D0</code> → D0=$00000007</li>
+<li><code>ADDI.L #5,D0</code> → D0=$0000000C</li>
+</ol></details></li>
+<li><details><summary><b>Difference et signe</b> — D0 = $FFFFFFFB, SR &amp; $F = $9</summary><p><a href="../academy/28_academy22.asm">ASM</a> · <a href="../academy/28_academy22.s19">S19</a></p><pre>; Difference et signe / Difference and sign
+; Academy level 3
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #3,D0
+    SUBI.L #8,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #3,D0</code> → D0=$00000003, SR &amp; $F = $0</li>
+<li><code>SUBI.L #8,D0</code> → D0=$FFFFFFFB, SR &amp; $F = $9</li>
+</ol></details></li>
+<li><details><summary><b>Produit non signe</b> — D0 = $00000054</summary><p><a href="../academy/29_academy23.asm">ASM</a> · <a href="../academy/29_academy23.s19">S19</a></p><pre>; Produit non signe / Unsigned product
+; Academy level 3
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #12,D0
+    MULU #7,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #12,D0</code> → D0=$0000000C, SR &amp; $F = $0</li>
+<li><code>MULU #7,D0</code> → D0=$00000054</li>
+</ol></details></li>
+<li><details><summary><b>Produit signe</b> — D0 = $FFFFFFD6</summary><p><a href="../academy/30_academy24.asm">ASM</a> · <a href="../academy/30_academy24.s19">S19</a></p><pre>; Produit signe / Signed product
+; Academy level 3
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #-6,D0
+    MULS #7,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #-6,D0</code> → D0=$FFFFFFFA, SR &amp; $F = $8</li>
+<li><code>MULS #7,D0</code> → D0=$FFFFFFD6</li>
+</ol></details></li>
+<li><details><summary><b>Quotient et reste</b> — D0 = $00050004</summary><p><a href="../academy/31_academy25.asm">ASM</a> · <a href="../academy/31_academy25.s19">S19</a></p><pre>; Quotient et reste / Quotient and remainder
+; Academy level 3
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #29,D0
+    DIVU #5,D0
+    SWAP D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #29,D0</code> → D0=$0000001D, SR &amp; $F = $0</li>
+<li><code>DIVU #5,D0</code> → D0=$00040005</li>
+<li><code>SWAP D0</code> → D0=$00050004</li>
+</ol></details></li>
+<li><details><summary><b>Valeur absolue</b> — D0 = $00000018</summary><p><a href="../academy/32_academy26.asm">ASM</a> · <a href="../academy/32_academy26.s19">S19</a></p><pre>; Valeur absolue / Absolute value
+; Academy level 3
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #-24,D0
+    NEG.L D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #-24,D0</code> → D0=$FFFFFFE8, SR &amp; $F = $8</li>
+<li><code>NEG.L D0</code> → D0=$00000018</li>
+</ol></details></li>
+<li><details><summary><b>Conversion ASCII</b> — D0 = $00000007</summary><p><a href="../academy/33_academy27.asm">ASM</a> · <a href="../academy/33_academy27.s19">S19</a></p><pre>; Conversion ASCII / ASCII conversion
+; Academy level 3
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #55,D0
+    SUBI.B #$30,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #55,D0</code> → D0=$00000037, SR &amp; $F = $0</li>
+<li><code>SUBI.B #$30,D0</code> → D0=$00000007</li>
+</ol></details></li>
+<li><details><summary><b>Double et triple</b> — D0 = $00000021</summary><p><a href="../academy/34_academy28.asm">ASM</a> · <a href="../academy/34_academy28.s19">S19</a></p><pre>; Double et triple / Double and triple
+; Academy level 3
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #11,D0
+    MOVE.L D0,D1
+    ADD.L D0,D0
+    ADD.L D1,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #11,D0</code> → D0=$0000000B, SR &amp; $F = $0</li>
+<li><code>MOVE.L D0,D1</code> → D0=$0000000B, D1=$B</li>
+<li><code>ADD.L D0,D0</code> → D0=$00000016</li>
+<li><code>ADD.L D1,D0</code> → D0=$00000021</li>
+</ol></details></li>
+<li><details><summary><b>Puissance de deux</b> — D0 = $00000020</summary><p><a href="../academy/35_academy29.asm">ASM</a> · <a href="../academy/35_academy29.s19">S19</a></p><pre>; Puissance de deux / Power of two
+; Academy level 3
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #1,D0
+    LSL.L #5,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #1,D0</code> → D0=$00000001, SR &amp; $F = $0</li>
+<li><code>LSL.L #5,D0</code> → D0=$00000020</li>
+</ol></details></li>
+<li><details><summary><b>Moyenne entiere</b> — D0 = $0000000B</summary><p><a href="../academy/36_academy30.asm">ASM</a> · <a href="../academy/36_academy30.s19">S19</a></p><pre>; Moyenne entiere / Integer mean
+; Academy level 3
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #13,D0
+    ADDI.L #9,D0
+    LSR.L #1,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #13,D0</code> → D0=$0000000D, SR &amp; $F = $0</li>
+<li><code>ADDI.L #9,D0</code> → D0=$00000016</li>
+<li><code>LSR.L #1,D0</code> → D0=$0000000B</li>
+</ol></details></li>
+<li><details><summary><b>Extraction quartet haut</b> — D0 = $00000005</summary><p><a href="../academy/37_academy31.asm">ASM</a> · <a href="../academy/37_academy31.s19">S19</a></p><pre>; Extraction quartet haut / High nibble
+; Academy level 3
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #90,D0
+    LSR.B #4,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #90,D0</code> → D0=$0000005A, SR &amp; $F = $0</li>
+<li><code>LSR.B #4,D0</code> → D0=$00000005</li>
+</ol></details></li>
+<li><details><summary><b>Extension de signe</b> — D0 = $FFFFFF80</summary><p><a href="../academy/38_academy32.asm">ASM</a> · <a href="../academy/38_academy32.s19">S19</a></p><pre>; Extension de signe / Sign extension
+; Academy level 3
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVE.L #$00000080,D0
+    EXT.W D0
+    EXT.L D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVE.L #$00000080,D0</code> → D0=$00000080</li>
+<li><code>EXT.W D0</code> → D0=$0000FF80</li>
+<li><code>EXT.L D0</code> → D0=$FFFFFF80</li>
+</ol></details></li>
+<li><details><summary><b>Somme via DBRA</b> — D0 = $00000006</summary><p><a href="../academy/39_academy33.asm">ASM</a> · <a href="../academy/39_academy33.s19">S19</a></p><pre>; Somme via DBRA / Sum using DBRA
+; Academy level 3
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #0,D0
+    MOVEQ #2,D1
+boucle: ADDQ.L #2,D0
+    DBRA D1,boucle
+    NOP
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #2,D1</code> → D0=$00000000, D1=$2</li>
+<li><code>boucle: ADDQ.L #2,D0</code> → D0=$00000002</li>
+<li><code>DBRA D1,boucle</code> → D0=$00000002, D1=$1</li>
+<li><code>boucle: ADDQ.L #2,D0</code> → D0=$00000004</li>
+<li><code>DBRA D1,boucle</code> → D0=$00000004, D1=$0</li>
+<li><code>boucle: ADDQ.L #2,D0</code> → D0=$00000006</li>
+<li><code>DBRA D1,boucle</code> → D0=$00000006, D1=$FFFF</li>
+<li><code>NOP</code> → D0=$00000006</li>
+</ol></details></li>
+<li><details><summary><b>Echange de valeurs</b> — D0 = $00000003, D1 = $7</summary><p><a href="../academy/40_academy34.asm">ASM</a> · <a href="../academy/40_academy34.s19">S19</a></p><pre>; Echange de valeurs / Exchange values
+; Academy level 3
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #7,D0
+    MOVEQ #3,D1
+    EXG D0,D1
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #7,D0</code> → D0=$00000007, SR &amp; $F = $0</li>
+<li><code>MOVEQ #3,D1</code> → D0=$00000007, D1=$3</li>
+<li><code>EXG D0,D1</code> → D0=$00000003, D1=$7</li>
+</ol></details></li>
+<li><details><summary><b>Somme de deux octets</b> — D0 = $00000008</summary><p><a href="../academy/41_academy35.asm">ASM</a> · <a href="../academy/41_academy35.s19">S19</a></p><pre>; Somme de deux octets / Sum two bytes
+; Academy level 3
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVE.W #$0305,$2800.W
+    MOVE.B $2800.W,D0
+    ADD.B $2801.W,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVE.W #$0305,$2800.W</code> → D0=$00000000, $2800=$03</li>
+<li><code>MOVE.B $2800.W,D0</code> → D0=$00000003</li>
+<li><code>ADD.B $2801.W,D0</code> → D0=$00000008</li>
+</ol></details></li>
+</ol>
+<h2>4. Architecture</h2><ol>
+<li><details><summary><b>Empiler et depiler</b> — D0 = $0000002A, A7 = $7FF0</summary><p><a href="../academy/42_academy36.asm">ASM</a> · <a href="../academy/42_academy36.s19">S19</a></p><pre>; Empiler et depiler / Push and pop
+; Academy level 4
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #42,D0
+    MOVE.L D0,-(SP)
+    MOVEQ #0,D0
+    MOVE.L (SP)+,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #42,D0</code> → D0=$0000002A, SR &amp; $F = $0</li>
+<li><code>MOVE.L D0,-(SP)</code> → D0=$0000002A, A7=$7FEC, $7FEF=$2A</li>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVE.L (SP)+,D0</code> → D0=$0000002A, A7=$7FF0</li>
+</ol></details></li>
+<li><details><summary><b>Registre USP</b> — D0 = $00000000, USP = $7000</summary><p><a href="../academy/43_academy37.asm">ASM</a> · <a href="../academy/43_academy37.s19">S19</a></p><pre>; Registre USP / User stack pointer
+; Academy level 4
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    LEA $7000.W,A0
+    MOVE A0,USP
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>LEA $7000.W,A0</code> → D0=$00000000, A0=$7000</li>
+<li><code>MOVE A0,USP</code> → D0=$00000000, USP=$7000</li>
+</ol></details></li>
+<li><details><summary><b>Cadre de pile LINK</b> — D0 = $00000000, A6 = $6000</summary><p><a href="../academy/44_academy38.asm">ASM</a> · <a href="../academy/44_academy38.s19">S19</a></p><pre>; Cadre de pile LINK / LINK stack frame
+; Academy level 4
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEA.L #$6000,A6
+    LINK A6,#-4
+    UNLK A6
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEA.L #$6000,A6</code> → D0=$00000000, A6=$6000</li>
+<li><code>LINK A6,#-4</code> → D0=$00000000, A7=$7FE8</li>
+<li><code>UNLK A6</code> → D0=$00000000, A6=$6000</li>
+</ol></details></li>
+<li><details><summary><b>Appel JSR et retour</b> — D0 = $00000002</summary><p><a href="../academy/45_academy39.asm">ASM</a> · <a href="../academy/45_academy39.s19">S19</a></p><pre>; Appel JSR et retour / JSR and return
+; Academy level 4
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #1,D0
+    JSR routine
+    NOP
+    BRA.S fin
+routine: ADDQ.L #1,D0
+    RTS
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #1,D0</code> → D0=$00000001, SR &amp; $F = $0</li>
+<li><code>JSR routine</code> → D0=$00000001</li>
+<li><code>routine: ADDQ.L #1,D0</code> → D0=$00000002</li>
+<li><code>RTS</code> → D0=$00000002, A7=$7FF0</li>
+<li><code>NOP</code> → D0=$00000002</li>
+<li><code>BRA.S fin</code> → D0=$00000002</li>
+</ol></details></li>
+<li><details><summary><b>Branchement JMP</b> — D0 = $00000008</summary><p><a href="../academy/46_academy40.asm">ASM</a> · <a href="../academy/46_academy40.s19">S19</a></p><pre>; Branchement JMP / Absolute jump
+; Academy level 4
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #0,D0
+    JMP cible
+    MOVEQ #99,D0
+cible: MOVEQ #8,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>JMP cible</code> → D0=$00000000</li>
+<li><code>cible: MOVEQ #8,D0</code> → D0=$00000008</li>
+</ol></details></li>
+<li><details><summary><b>Adresse effective LEA</b> — D0 = $00000000, A1 = $2806</summary><p><a href="../academy/47_academy41.asm">ASM</a> · <a href="../academy/47_academy41.s19">S19</a></p><pre>; Adresse effective LEA / Effective address
+; Academy level 4
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    LEA $2800.W,A0
+    LEA 6(A0),A1
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>LEA $2800.W,A0</code> → D0=$00000000, A0=$2800</li>
+<li><code>LEA 6(A0),A1</code> → D0=$00000000, A1=$2806</li>
+</ol></details></li>
+<li><details><summary><b>Empiler une adresse PEA</b> — D0 = $00002800, A7 = $7FF0</summary><p><a href="../academy/48_academy42.asm">ASM</a> · <a href="../academy/48_academy42.s19">S19</a></p><pre>; Empiler une adresse PEA / Push effective address
+; Academy level 4
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    PEA $2800.W
+    MOVE.L (SP)+,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>PEA $2800.W</code> → D0=$00000000, A7=$7FEC, $7FEE=$28</li>
+<li><code>MOVE.L (SP)+,D0</code> → D0=$00002800, A7=$7FF0</li>
+</ol></details></li>
+<li><details><summary><b>Sauvegarde MOVEM</b> — D0 = $0000000B, D1 = $16</summary><p><a href="../academy/49_academy43.asm">ASM</a> · <a href="../academy/49_academy43.s19">S19</a></p><pre>; Sauvegarde MOVEM / Multiple register save
+; Academy level 4
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEQ #11,D0
+    MOVEQ #22,D1
+    MOVEM.L D0-D1,-(SP)
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVEM.L (SP)+,D0-D1
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEQ #11,D0</code> → D0=$0000000B, SR &amp; $F = $0</li>
+<li><code>MOVEQ #22,D1</code> → D0=$0000000B, D1=$16</li>
+<li><code>MOVEM.L D0-D1,-(SP)</code> → D0=$0000000B, A7=$7FE8</li>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVEM.L (SP)+,D0-D1</code> → D0=$0000000B, D1=$16</li>
+</ol></details></li>
+<li><details><summary><b>Modification CCR</b> — D0 = $00000000, SR &amp; $1F = $4</summary><p><a href="../academy/50_academy44.asm">ASM</a> · <a href="../academy/50_academy44.s19">S19</a></p><pre>; Modification CCR / Condition code register
+; Academy level 4
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVE #$0015,CCR
+    ANDI #$0004,CCR
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVE #$0015,CCR</code> → D0=$00000000, SR &amp; $1F = $15</li>
+<li><code>ANDI #$0004,CCR</code> → D0=$00000000, SR &amp; $1F = $4</li>
+</ol></details></li>
+<li><details><summary><b>Masque interruption SR</b> — D0 = $00000000, SR &amp; $2700 = $2700</summary><p><a href="../academy/51_academy45.asm">ASM</a> · <a href="../academy/51_academy45.s19">S19</a></p><pre>; Masque interruption SR / SR interrupt mask
+; Academy level 4
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVE #$2300,SR
+    MOVE #$2700,SR
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVE #$2300,SR</code> → D0=$00000000, SR &amp; $2700 = $2300</li>
+<li><code>MOVE #$2700,SR</code> → D0=$00000000, SR &amp; $2700 = $2700</li>
+</ol></details></li>
+</ol>
+<h2>5. Matériel</h2><ol>
+<li><b>STOP, IRQ1 et RTE</b> — STOP attend IRQ1, RTE retourne au programme. <a href="../exemples/stop_irq1.asm">ASM</a> · <a href="../exemples/stop_irq1.s19">S19</a></li>
+<li><details><summary><b>Sorties port A</b> — D0 = $000000A5</summary><p><a href="../academy/52_academy46.asm">ASM</a> · <a href="../academy/52_academy46.s19">S19</a></p><pre>; Sorties port A / Port A outputs
+; Academy level 5
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVE.B #$FF,$10005.L
+    MOVE.B #$A5,$10011.L
+    MOVE.B $10011.L,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVE.B #$FF,$10005.L</code> → D0=$00000000, $10005=$FF</li>
+<li><code>MOVE.B #$A5,$10011.L</code> → D0=$00000000, $10011=$A5</li>
+<li><code>MOVE.B $10011.L,D0</code> → D0=$000000A5</li>
+</ol></details></li>
+<li><details><summary><b>Entrees port A</b> — D0 = $00000035</summary><p><a href="../academy/53_academy47.asm">ASM</a> · <a href="../academy/53_academy47.s19">S19</a></p><pre>; Entrees port A / Port A inputs
+; Academy level 5
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVE.B #0,$10005.L
+    MOVE.B $10011.L,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVE.B #0,$10005.L</code> → D0=$00000000, $10005=$00</li>
+<li><code>MOVE.B $10011.L,D0</code> → D0=$00000035</li>
+</ol></details></li>
+<li><details><summary><b>Sorties port B</b> — D0 = $000000A5</summary><p><a href="../academy/54_academy48.asm">ASM</a> · <a href="../academy/54_academy48.s19">S19</a></p><pre>; Sorties port B / Port B outputs
+; Academy level 5
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVE.B #$FF,$10007.L
+    MOVE.B #$A5,$10013.L
+    MOVE.B $10013.L,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVE.B #$FF,$10007.L</code> → D0=$00000000, $10007=$FF</li>
+<li><code>MOVE.B #$A5,$10013.L</code> → D0=$00000000, $10013=$A5</li>
+<li><code>MOVE.B $10013.L,D0</code> → D0=$000000A5</li>
+</ol></details></li>
+<li><details><summary><b>Entrees port B</b> — D0 = $00000035</summary><p><a href="../academy/55_academy49.asm">ASM</a> · <a href="../academy/55_academy49.s19">S19</a></p><pre>; Entrees port B / Port B inputs
+; Academy level 5
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVE.B #0,$10007.L
+    MOVE.B $10013.L,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVE.B #0,$10007.L</code> → D0=$00000000, $10007=$00</li>
+<li><code>MOVE.B $10013.L,D0</code> → D0=$00000035</li>
+</ol></details></li>
+<li><details><summary><b>Sorties port C</b> — D0 = $000000A5</summary><p><a href="../academy/56_academy50.asm">ASM</a> · <a href="../academy/56_academy50.s19">S19</a></p><pre>; Sorties port C / Port C outputs
+; Academy level 5
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVE.B #$FF,$10009.L
+    MOVE.B #$A5,$10019.L
+    MOVE.B $10019.L,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVE.B #$FF,$10009.L</code> → D0=$00000000, $10009=$FF</li>
+<li><code>MOVE.B #$A5,$10019.L</code> → D0=$00000000, $10019=$A5</li>
+<li><code>MOVE.B $10019.L,D0</code> → D0=$000000A5</li>
+</ol></details></li>
+<li><details><summary><b>Entrees port C</b> — D0 = $00000034</summary><p><a href="../academy/57_academy51.asm">ASM</a> · <a href="../academy/57_academy51.s19">S19</a></p><pre>; Entrees port C / Port C inputs
+; Academy level 5
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVE.B #0,$10009.L
+    MOVE.B $10019.L,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVE.B #0,$10009.L</code> → D0=$00000000, $10009=$00</li>
+<li><code>MOVE.B $10019.L,D0</code> → D0=$00000034</li>
+</ol></details></li>
+<li><details><summary><b>Port A mixte</b> — D0 = $000000A5</summary><p><a href="../academy/58_academy52.asm">ASM</a> · <a href="../academy/58_academy52.s19">S19</a></p><pre>; Port A mixte / Mixed port A
+; Academy level 5
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVE.B #$F0,$10005.L
+    MOVE.B #$A0,$10011.L
+    MOVE.B $10011.L,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVE.B #$F0,$10005.L</code> → D0=$00000000, $10005=$F0</li>
+<li><code>MOVE.B #$A0,$10011.L</code> → D0=$00000000, $10011=$A5</li>
+<li><code>MOVE.B $10011.L,D0</code> → D0=$000000A5</li>
+</ol></details></li>
+<li><details><summary><b>Vecteur PI/T</b> — D0 = $00000040</summary><p><a href="../academy/59_academy53.asm">ASM</a> · <a href="../academy/59_academy53.s19">S19</a></p><pre>; Vecteur PI/T / PI/T vector
+; Academy level 5
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVE.B #$40,$1000B.L
+    MOVE.B $1000B.L,D0
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVE.B #$40,$1000B.L</code> → D0=$00000000, $1000B=$40</li>
+<li><code>MOVE.B $1000B.L,D0</code> → D0=$00000040</li>
+</ol></details></li>
+<li><details><summary><b>Precharge timer PI/T</b> — D0 = $00000000, $1002B = $56</summary><p><a href="../academy/60_academy54.asm">ASM</a> · <a href="../academy/60_academy54.s19">S19</a></p><pre>; Precharge timer PI/T / PI/T timer preload
+; Academy level 5
+    ORG $2400
+    MOVEQ #0,D0
+    MOVEQ #0,D1
+    MOVE.B #0,$10021.L
+    MOVE.B #$12,$10027.L
+    MOVE.B #$34,$10029.L
+    MOVE.B #$56,$1002B.L
+fin: BRA.S fin
+</pre><p>Ordre des étapes attendues:</p><ol>
+<li><code>MOVEQ #0,D0</code> → D0=$00000000, SR &amp; $F = $4</li>
+<li><code>MOVEQ #0,D1</code> → D0=$00000000, D1=$0</li>
+<li><code>MOVE.B #0,$10021.L</code> → D0=$00000000, $10021=$00</li>
+<li><code>MOVE.B #$12,$10027.L</code> → D0=$00000000, $10027=$12</li>
+<li><code>MOVE.B #$34,$10029.L</code> → D0=$00000000, $10029=$34</li>
+<li><code>MOVE.B #$56,$1002B.L</code> → D0=$00000000, $1002B=$56</li>
+</ol></details></li>
+</ol>
+<p><a href="ACADEMY_GUIDED_RC136_FR.html">74 checks / 74 vérifications</a></p></main></body></html>
